@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediKart – Online Medicine & Wellness Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <meta name="description"
+        content="Simple online medicine & wellness store template. Add items to cart, checkout, and capture customer details. No backend required." />
+    <style>
+        :root {
+            --brand: #12a88b;
+            --brand-dark: #0f8872;
+        }
+
+        body {
+            background: #f7faf9;
+        }
+
+        .navbar {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .06);
+        }
+
+        .brand-badge {
+            background: var(--brand);
+            color: #fff;
+            padding: .2rem .5rem;
+            border-radius: .75rem;
+            font-size: .8rem
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #e6fff8, #f8fffb);
+            border-bottom: 1px solid #e9f4f1;
+        }
+
+        .product-card {
+            transition: .2s;
+            border: 1px solid #e6f2ef;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, .07)
+        }
+
+        .price {
+            color: var(--brand-dark);
+            font-weight: 700
+        }
+
+        .btn-brand {
+            background: var(--brand);
+            color: #fff;
+            border: none
+        }
+
+        .btn-brand:hover {
+            background: var(--brand-dark);
+            color: #fff
+        }
+
+        .badge-otc {
+            background: #e8fff6;
+            color: #1b8a71;
+            border: 1px solid #c6f3e5
+        }
+
+        footer {
+            background: #0e1f1a;
+            color: #d2e9e3
+        }
+
+        .required::after {
+            content: " *";
+            color: #dc3545
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg bg-white sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-capsule"></i> MediKart <span class="brand-badge ms-2">Beta</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+                aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="#shop">Shop</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#how">How it works</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                </ul>
+                <form class="d-flex me-3" role="search">
+                    <input id="searchInput" class="form-control" type="search"
+                        placeholder="Search medicines & wellness…" aria-label="Search">
+                </form>
+                <button class="btn btn-outline-success d-flex align-items-center" data-bs-toggle="offcanvas"
+                    data-bs-target="#cartCanvas" aria-controls="cartCanvas">
+                    <i class="bi bi-bag me-2"></i> Cart <span class="badge text-bg-success ms-2" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero py-5">
+        <div class="container d-lg-flex align-items-center">
+            <div class="col-lg-6 pe-lg-5">
+                <h1 class="display-5 fw-bold">Order medicines & wellness items online</h1>
+                <p class="lead text-secondary">Fast delivery • Genuine products • Simple checkout</p>
+                <div class="d-flex gap-2">
+                    <a href="#shop" class="btn btn-brand btn-lg"><i class="bi bi-bag me-1"></i> Start shopping</a>
+                    <button class="btn btn-outline-secondary btn-lg" data-bs-toggle="modal"
+                        data-bs-target="#uploadRxModal"><i class="bi bi-file-earmark-arrow-up me-1"></i> Upload
+                        prescription</button>
+                </div>
+                <small class="d-block mt-3 text-muted">Note: Only OTC items can be purchased without a valid
+                    prescription.</small>
+            </div>
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <img class="img-fluid rounded-4 shadow-sm" alt="medicine hero" src="on1.png" />
+            </div>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <section class="py-4" id="shop">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h3 m-0">Popular products</h2>
+                <div class="d-flex gap-2">
+                    <select id="categoryFilter" class="form-select">
+                        <option value="all">All Categories</option>
+                        <option value="OTC">OTC Medicines</option>
+                        <option value="Wellness">Wellness</option>
+                        <option value="Devices">Devices</option>
+                        <option value="Personal Care">Personal Care</option>
+                    </select>
+                    <select id="sortSelect" class="form-select">
+                        <option value="pop">Sort: Popular</option>
+                        <option value="lh">Price: Low to High</option>
+                        <option value="hl">Price: High to Low</option>
+                        <option value="az">Name: A → Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="productGrid" class="row g-3"></div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="py-5 bg-white" id="how">
+        <div class="container">
+            <h2 class="h3 mb-4">How it works</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="p-4 bg-light rounded-4 h-100">
+                        <h5><i class="bi bi-search me-1"></i> 1) Browse & add to cart</h5>
+                        <p class="mb-0">Search products and add the items you need. RX-only products will ask you to
+                            upload a valid prescription.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4 bg-light rounded-4 h-100">
+                        <h5><i class="bi bi-truck me-1"></i> 2) Choose delivery</h5>
+                        <p class="mb-0">Enter address and delivery time preferences at checkout.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4 bg-light rounded-4 h-100">
+                        <h5><i class="bi bi-credit-card me-1"></i> 3) Pay securely</h5>
+                        <p class="mb-0">Pay on delivery or via payment link (UPI/card). You will get order confirmation
+                            by email/SMS.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact / Footer -->
+    <section class="py-5" id="contact">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h2 class="h3">Contact us</h2>
+                    <p class="text-secondary">Have questions? We’re here to help.</p>
+                    <form id="contactForm" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required">Name</label>
+                            <input class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required">Phone</label>
+                            <input class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Message</label>
+                            <textarea class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-brand" type="submit">Send</button>
+                        </div>
+                    </form>
+                    <div id="contactThanks" class="alert alert-success mt-3 d-none">Thanks! We will get back to you
+                        shortly.</div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="p-4 bg-white rounded-4 shadow-sm h-100">
+                        <h5 class="mb-3">Store info</h5>
+                        <p class="mb-1"><i class="bi bi-geo-alt me-1"></i> Noida Sector 66, Noida, 201301</p>
+                        <p class="mb-1"><i class="bi bi-telephone me-1"></i> +91 6387796488</p>
+                        <p class="mb-0"><i class="bi bi-envelope me-1"></i> neelamyadavgpa@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-4">
+        <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between">
+            <p class="m-0 small">© <span id="year"></span> MediKart. For demo use only.</p> <br>
+            <p class="m-0 small">@ <span id="year"></span> Created By Neelam Yadav</p>
+            <div class="small">
+                <a href="#" class="link-light link-underline-opacity-0 me-3" data-bs-toggle="modal"
+                    data-bs-target="#policiesModal">Policies</a>
+                <a href="#" class="link-light link-underline-opacity-0" data-bs-toggle="modal"
+                    data-bs-target="#uploadRxModal">Upload Prescription</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Offcanvas -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartCanvas" aria-labelledby="cartCanvasLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="cartCanvasLabel"><i class="bi bi-bag me-1"></i> Your Cart</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="cartItems" class="flex-grow-1"></div>
+            <div class="border-top pt-3">
+                <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><strong id="subtotal">₹0</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2"><span>Delivery</span><span id="delivery">₹0</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2"><span>Discount</span><span id="discount">-₹0</span>
+                </div>
+                <div class="d-flex justify-content-between fs-5"><strong>Total</strong><strong id="total">₹0</strong>
+                </div>
+                <div class="input-group mt-3">
+                    <input id="coupon" type="text" class="form-control" placeholder="Have a coupon? (TRY: SAVE10)" />
+                    <button class="btn btn-outline-secondary" id="applyCoupon">Apply</button>
+                </div>
+                <button class="btn btn-brand w-100 mt-3" data-bs-toggle="modal"
+                    data-bs-target="#checkoutModal">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Checkout</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-lg-7">
+                            <form id="checkoutForm" class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label required">Full name</label>
+                                    <input id="name" class="form-control" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label required">Phone</label>
+                                    <input id="phone" class="form-control" required />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label required">Address</label>
+                                    <input id="address" class="form-control" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label required">City</label>
+                                    <input id="city" class="form-control" required />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label required">PIN</label>
+                                    <input id="pin" class="form-control" required />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Email</label>
+                                    <input id="email" type="email" class="form-control" />
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Upload prescription (if required)</label>
+                                    <input id="rx" type="file" class="form-control" accept="image/*,.pdf" />
+                                    <div class="form-text">Only needed for RX-only products. PNG/JPG/PDF.</div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Notes</label>
+                                    <textarea id="notes" class="form-control" rows="2"
+                                        placeholder="Any instructions…"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="" id="cod" checked>
+                                        <label class="form-check-label" for="cod">Pay on delivery (COD)</label>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="bg-light rounded-4 p-3">
+                                <h6 class="mb-3">Order summary</h6>
+                                <div id="summary"></div>
+                                <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                                    <strong>Total</strong>
+                                    <strong id="summaryTotal">₹0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button id="placeOrderBtn" class="btn btn-brand">Place order</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Prescription Modal (standalone) -->
+    <div class="modal fade" id="uploadRxModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload prescription</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="file" class="form-control" accept="image/*,.pdf" />
+                    <div class="form-text">We’ll verify your prescription for RX-only items.</div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button class="btn btn-brand" data-bs-dismiss="modal">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Policies Modal -->
+    <div class="modal fade" id="policiesModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Policies & Disclaimer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body small">
+                    <ul>
+                        <li>This is a demo store template. Replace text, contact info, and products before going live.
+                        </li>
+                        <li>RX-only medicines require a valid prescription. Do not sell restricted items without
+                            compliance.</li>
+                        <li>Include your Privacy Policy, Terms & Conditions, Return & Refund, and Shipping policy here.
+                        </li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================
+        // 1) Demo Product Catalog
+        // ==========================
+        const PRODUCTS = [
+            { id: 1, name: "Paracetamol 500 mg (Strip of 10)", price: 29, category: "OTC", img: "para.jpeg", rx: false, popular: 9 },
+            { id: 2, name: "ORS Hydration Salts", price: 20, category: "Wellness", img: "orl.jpg", rx: false, popular: 8 },
+            { id: 3, name: "Hand Sanitizer 100ml", price: 60, category: "Personal Care", img: "hand.jpg", rx: false, popular: 7 },
+            { id: 4, name: "Vitamin C Tablets (60)", price: 199, category: "Wellness", img: "vitaminc.jpeg", rx: false, popular: 6 },
+            { id: 5, name: "Cough Syrup 100ml", price: 89, category: "OTC", img: "coff.jpg", rx: false, popular: 5 },
+            { id: 6, name: "Digital Thermometer", price: 249, category: "Devices", img: "digit.jpeg", rx: false, popular: 7 },
+            { id: 7, name: "Pain Relief Gel 30g", price: 120, category: "OTC", img: "pain.jpeg", rx: false, popular: 7 },
+            { id: 8, name: "Antiseptic Liquid 100ml", price: 75, category: "Personal Care", img: "dettol.jpg", rx: false, popular: 6 },
+        ];
+
+        // ==========================
+        // 2) State & Helpers
+        // ==========================
+        const state = {
+            cart: JSON.parse(localStorage.getItem('mk_cart') || '[]'),
+            coupon: null,
+            delivery: 0,
+        };
+
+        const formatINR = n => `₹${n.toLocaleString('en-IN')}`;
+
+        function saveCart() { localStorage.setItem('mk_cart', JSON.stringify(state.cart)); }
+
+        function addToCart(id) {
+            const item = state.cart.find(x => x.id === id);
+            if (item) item.qty++;
+            else state.cart.push({ id, qty: 1 });
+            saveCart();
+            renderCart();
+            const toast = document.createElement('div');
+            toast.className = 'toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-3';
+            toast.role = 'alert';
+            toast.innerHTML = `<div class="d-flex"><div class="toast-body">Added to cart</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+            document.body.appendChild(toast);
+            new bootstrap.Toast(toast, { delay: 1200 }).show();
+            setTimeout(() => toast.remove(), 1500);
+        }
+
+        function removeFromCart(id) {
+            state.cart = state.cart.filter(x => x.id !== id);
+            saveCart();
+            renderCart();
+        }
+
+        function setQty(id, qty) {
+            const it = state.cart.find(x => x.id === id);
+            if (!it) return; it.qty = Math.max(1, qty || 1); saveCart(); renderCart();
+        }
+
+        function calculateTotals() {
+            const items = state.cart.map(ci => ({ ...PRODUCTS.find(p => p.id === ci.id), qty: ci.qty }));
+            const subtotal = items.reduce((s, p) => s + p.price * p.qty, 0);
+            const delivery = subtotal > 499 ? 0 : (subtotal > 0 ? 39 : 0);
+            let discount = 0;
+            if (state.coupon === 'SAVE10') discount = Math.round(subtotal * 0.10);
+            const total = Math.max(0, subtotal + delivery - discount);
+            state.delivery = delivery;
+            return { items, subtotal, delivery, discount, total };
+        }
+
+        // ==========================
+        // 3) Renderers
+        // ==========================
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const q = (document.getElementById('searchInput').value || '').toLowerCase();
+            const cat = document.getElementById('categoryFilter').value;
+            const sort = document.getElementById('sortSelect').value;
+            let list = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) && (cat === 'all' || p.category === cat));
+            if (sort === 'lh') list.sort((a, b) => a.price - b.price);
+            else if (sort === 'hl') list.sort((a, b) => b.price - a.price);
+            else if (sort === 'az') list.sort((a, b) => a.name.localeCompare(b.name));
+            else list.sort((a, b) => b.popular - a.popular);
+
+            grid.innerHTML = list.map(p => `
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="card product-card h-100">
+            <img src="${p.img}" class="card-img-top" alt="${p.name}">
+            <div class="card-body d-flex flex-column">
+              <h6 class="card-title">${p.name}</h6>
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="price">${formatINR(p.price)}</span>
+                <span class="badge badge-otc">${p.category}</span>
+              </div>
+              <button class="btn btn-brand mt-auto" onclick="addToCart(${p.id})"><i class="bi bi-plus-lg"></i> Add</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        function renderCart() {
+            const { items, subtotal, delivery, discount, total } = calculateTotals();
+            const wrap = document.getElementById('cartItems');
+            const count = items.reduce((c, i) => c + i.qty, 0);
+            document.getElementById('cartCount').innerText = count;
+            document.getElementById('subtotal').innerText = formatINR(subtotal);
+            document.getElementById('delivery').innerText = formatINR(delivery);
+            document.getElementById('discount').innerText = `-` + formatINR(discount);
+            document.getElementById('total').innerText = formatINR(total);
+
+            wrap.innerHTML = items.length ? items.map(p => `
+        <div class="d-flex align-items-center border rounded-3 p-2 mb-2">
+          <img src="${p.img}" width="56" height="56" class="rounded me-2 object-fit-cover" alt="${p.name}"/>
+          <div class="flex-grow-1">
+            <div class="small fw-semibold">${p.name}</div>
+            <div class="small text-secondary">${formatINR(p.price)} x 
+              <input type="number" min="1" value="${p.qty}" class="form-control d-inline-block" style="width:70px" onchange="setQty(${p.id}, this.value)"/>
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold">${formatINR(p.price * p.qty)}</div>
+            <button class="btn btn-sm btn-link text-danger" onclick="removeFromCart(${p.id})"><i class="bi bi-trash"></i></button>
+          </div>
+        </div>
+      `).join('') : '<div class="text-center text-secondary">Your cart is empty.</div>';
+
+            // Also update summary in checkout
+            const summary = document.getElementById('summary');
+            const summaryTotal = document.getElementById('summaryTotal');
+            if (summary) {
+                summary.innerHTML = items.map(p => `<div class='d-flex justify-content-between small mb-1'><span>${p.name} × ${p.qty}</span><span>${formatINR(p.price * p.qty)}</span></div>`).join('') +
+                    `<div class='d-flex justify-content-between border-top pt-2 mt-2 small'><span>Subtotal</span><span>${formatINR(subtotal)}</span></div>
+         <div class='d-flex justify-content-between small'><span>Delivery</span><span>${formatINR(delivery)}</span></div>
+         <div class='d-flex justify-content-between small'><span>Discount</span><span>-${formatINR(discount)}</span></div>`;
+                summaryTotal.innerText = formatINR(total);
+            }
+        }
+
+        // ==========================
+        // 4) Events
+        // ==========================
+        document.getElementById('searchInput').addEventListener('input', renderProducts);
+        document.getElementById('categoryFilter').addEventListener('change', renderProducts);
+        document.getElementById('sortSelect').addEventListener('change', renderProducts);
+        document.getElementById('applyCoupon').addEventListener('click', () => {
+            const code = (document.getElementById('coupon').value || '').trim().toUpperCase();
+            state.coupon = code; renderCart();
+            alert(code === 'SAVE10' ? 'Coupon applied: 10% off' : (code ? 'Invalid coupon' : 'Enter a coupon code'));
+        });
+
+        document.getElementById('placeOrderBtn').addEventListener('click', () => {
+            const { total, items } = calculateTotals();
+            if (items.length === 0) return alert('Your cart is empty.');
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const pin = document.getElementById('pin').value.trim();
+            if (!name || !phone || !address || !city || !pin) return alert('Please fill all required fields.');
+
+            // In a real app: send to backend. Here we just simulate.
+            const order = {
+                id: 'MK' + Math.floor(100000 + Math.random() * 899999),
+                createdAt: new Date().toISOString(),
+                name, phone, address, city, pin,
+                email: document.getElementById('email').value.trim(),
+                notes: document.getElementById('notes').value.trim(),
+                items, total
+            };
+            console.log('ORDER', order);
+            localStorage.setItem('mk_last_order', JSON.stringify(order));
+            state.cart = []; saveCart(); renderCart();
+            const modal = bootstrap.Modal.getInstance(document.getElementById('checkoutModal'));
+            modal.hide();
+            setTimeout(() => {
+                alert(`Thank you! Your order ${order.id} has been placed. We will contact you shortly.`);
+            }, 300);
+        });
+
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('contactThanks').classList.remove('d-none');
+            setTimeout(() => document.getElementById('contactThanks').classList.add('d-none'), 4000);
+            e.target.reset();
+        });
+
+        // Init
+        document.getElementById('year').innerText = new Date().getFullYear();
+        renderProducts();
+        renderCart();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
